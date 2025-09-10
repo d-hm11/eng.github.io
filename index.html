@@ -1,0 +1,1356 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" id="html-root">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مقدمة تفاعلية في الهندسة المدنية</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary-color: #0F766E; /* Enhanced Teal */
+            --primary-light: #14B8A6;
+            --primary-dark: #134E4A;
+            --secondary-color: #F59E0B; /* Warm Amber */
+            --secondary-light: #FCD34D;
+            --background-primary: #FEFDF8; /* Warm White */
+            --background-secondary: #F8FAFC;
+            --text-primary: #1F2937;
+            --text-secondary: #6B7280;
+            --accent-color: #EF4444;
+            --success-color: #10B981;
+            --border-color: #E5E7EB;
+            --shadow-light: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+            --shadow-medium: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --shadow-large: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+
+        body {
+            font-family: 'Tajawal', 'Cairo', sans-serif;
+            background: linear-gradient(135deg, var(--background-primary) 0%, var(--background-secondary) 100%);
+            color: var(--text-primary);
+            line-height: 1.7;
+            transition: all 0.3s ease;
+        }
+
+        body.english {
+            font-family: 'Inter', sans-serif;
+        }
+
+        .heading-primary {
+            font-family: 'Cairo', 'Tajawal', sans-serif;
+            font-weight: 700;
+            color: var(--primary-color);
+            text-shadow: 0 2px 4px rgba(15, 118, 110, 0.1);
+        }
+
+        .english .heading-primary {
+            font-family: 'Inter', sans-serif;
+        }
+
+        .heading-secondary {
+            font-family: 'Cairo', 'Tajawal', sans-serif;
+            font-weight: 600;
+            color: var(--primary-dark);
+        }
+
+        .english .heading-secondary {
+            font-family: 'Inter', sans-serif;
+        }
+
+        .text-body {
+            font-weight: 400;
+            color: var(--text-secondary);
+        }
+
+        .language-toggle {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+            background: white;
+            border-radius: 50px;
+            padding: 8px;
+            box-shadow: var(--shadow-large);
+            border: 2px solid var(--border-color);
+            transition: all 0.3s ease;
+        }
+
+        .language-toggle:hover {
+            box-shadow: var(--shadow-xl);
+            border-color: var(--primary-light);
+        }
+
+        .language-btn {
+            padding: 8px 16px;
+            border-radius: 40px;
+            border: none;
+            background: transparent;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            font-size: 14px;
+        }
+
+        .language-btn.active {
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-light));
+            color: white;
+            box-shadow: var(--shadow-medium);
+        }
+
+        .language-btn:not(.active) {
+            color: var(--text-secondary);
+        }
+
+        .language-btn:not(.active):hover {
+            color: var(--primary-color);
+            background: rgba(15, 118, 110, 0.05);
+        }
+
+        .major-card {
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            border: 2px solid var(--border-color);
+            background: white;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .major-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-light));
+            opacity: 0;
+            transition: opacity 0.4s ease;
+            z-index: 1;
+        }
+
+        .major-card:hover::before {
+            opacity: 0.05;
+        }
+
+        .major-card:hover {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: var(--shadow-xl);
+            border-color: var(--primary-light);
+        }
+
+        .major-card.active-major {
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-light));
+            color: white;
+            transform: translateY(-8px) scale(1.05);
+            box-shadow: var(--shadow-xl);
+            border-color: var(--primary-color);
+        }
+
+        .major-card.active-major::before {
+            opacity: 0;
+        }
+
+        .major-card .card-content {
+            position: relative;
+            z-index: 2;
+        }
+
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 900px;
+            margin: 0 auto;
+            height: 450px;
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: var(--shadow-medium);
+        }
+
+        .career-card {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: var(--shadow-light);
+            transition: all 0.3s ease;
+            border: 1px solid var(--border-color);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .career-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, var(--secondary-color), var(--secondary-light));
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .career-card:hover::before {
+            opacity: 0.05;
+        }
+
+        .career-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-large);
+            border-color: var(--secondary-color);
+        }
+
+        .career-card .card-content {
+            position: relative;
+            z-index: 2;
+        }
+
+        .content-section {
+            background: white;
+            border-radius: 20px;
+            box-shadow: var(--shadow-medium);
+            border: 1px solid var(--border-color);
+            min-height: 400px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .content-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary-color), var(--primary-light), var(--secondary-color));
+        }
+
+        .icon-wrapper {
+            width: 60px;
+            height: 60px;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            background: linear-gradient(135deg, var(--primary-light), var(--primary-color));
+            color: white;
+            box-shadow: var(--shadow-medium);
+        }
+
+        .section-divider {
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--primary-color), transparent);
+            margin: 48px 0;
+        }
+
+        .fade-in {
+            animation: fadeIn 0.6s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .pulse-animation {
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0.7;
+            }
+        }
+
+        /* Language transition effects */
+        .lang-transition {
+            transition: opacity 0.3s ease, transform 0.3s ease;
+        }
+
+        .lang-transition.switching {
+            opacity: 0;
+            transform: translateY(10px);
+        }
+
+        /* Enhanced responsive design */
+        @media (max-width: 768px) {
+            .chart-container {
+                height: 300px;
+                padding: 16px;
+            }
+            
+            .major-card {
+                padding: 16px;
+            }
+            
+            .career-card {
+                padding: 20px;
+            }
+
+            .language-toggle {
+                top: 10px;
+                right: 10px;
+                padding: 6px;
+            }
+
+            .language-btn {
+                padding: 6px 12px;
+                font-size: 12px;
+            }
+        }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--background-secondary);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--primary-color);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--primary-dark);
+        }
+
+        /* RTL/LTR specific styles */
+        .rtl-content {
+            direction: rtl;
+            text-align: right;
+        }
+
+        .ltr-content {
+            direction: ltr;
+            text-align: left;
+        }
+
+        .english .career-card .card-content {
+            flex-direction: row-reverse;
+        }
+
+        .english .career-card .card-content .icon-wrapper {
+            margin-left: 16px;
+            margin-right: 0;
+        }
+    </style>
+</head>
+<body>
+    <!-- Language Toggle Button -->
+    <div class="language-toggle">
+        <button class="language-btn active" id="btn-ar" onclick="switchLanguage('ar')">العربية</button>
+        <button class="language-btn" id="btn-en" onclick="switchLanguage('en')">English</button>
+    </div>
+
+    <div class="container mx-auto p-4 md:p-8 max-w-7xl">
+        
+        <header class="text-center mb-16 fade-in">
+            <div class="mb-8">
+                <h1 class="text-5xl md:text-7xl heading-primary mb-6 leading-tight lang-transition" id="main-title">
+                    مقدمة في الهندسة المدنية
+                </h1>
+                <div class="w-32 h-1 bg-gradient-to-r from-transparent via-orange-400 to-transparent mx-auto mb-6"></div>
+                <p class="text-xl md:text-2xl text-body max-w-4xl mx-auto leading-relaxed lang-transition" id="main-description">
+                    الهندسة المدنية هي إحدى أقدم وأوسع المهن الهندسية، حيث تركز على تصميم وبناء وصيانة البنية التحتية التي تدعم مجتمعنا الحديث. استكشف التخصصات الرئيسية في هذا المجال الحيوي.
+                </p>
+            </div>
+        </header>
+
+        <main>
+            <!-- Majors Navigation -->
+            <section id="majors" class="mb-16 fade-in">
+                <h2 class="text-4xl md:text-5xl heading-secondary text-center mb-12 lang-transition" id="majors-title">
+                    تخصصات الهندسة المدنية الرئيسية
+                </h2>
+                <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-4 md:gap-6" id="majors-container">
+                    <!-- Major cards will be inserted here by JS -->
+                </div>
+            </section>
+
+            <!-- Dynamic Content Display -->
+            <section id="content-display" class="content-section p-8 md:p-12 mb-16 fade-in">
+                <div class="text-center py-16" id="default-content">
+                    <div class="icon-wrapper mx-auto mb-6 pulse-animation">
+                        🎯
+                    </div>
+                    <h3 class="text-3xl heading-secondary mb-4 lang-transition" id="select-major-title">اختر تخصصاً لاستكشافه</h3>
+                    <p class="text-body text-lg lang-transition" id="select-major-description">انقر على أي من البطاقات أعلاه لمعرفة المزيد عن التخصص</p>
+                </div>
+            </section>
+
+            <div class="section-divider"></div>
+
+            <!-- Interactive Chart Section -->
+            <section id="data-visualization" class="mb-16 fade-in">
+                <div class="text-center mb-12">
+                    <h2 class="text-4xl md:text-5xl heading-secondary mb-4 lang-transition" id="chart-title">
+                        استهلاك المياه العالمي
+                    </h2>
+                    <p class="text-body text-lg md:text-xl max-w-3xl mx-auto lang-transition" id="chart-description">
+                        نظرة على تزايد استهلاك المياه عالمياً عبر الزمن. مرر الفأرة فوق الخطوط لرؤية البيانات الدقيقة.
+                    </p>
+                </div>
+                <div class="chart-container">
+                    <canvas id="waterConsumptionChart"></canvas>
+                </div>
+            </section>
+
+            <div class="section-divider"></div>
+
+            <!-- Career Section -->
+            <section id="careers" class="mb-16 fade-in">
+                <div class="text-center mb-12">
+                    <h2 class="text-4xl md:text-5xl heading-secondary mb-4 lang-transition" id="careers-title">
+                        الفرص الوظيفية للمهندس المدني
+                    </h2>
+                    <p class="text-body text-lg md:text-xl max-w-4xl mx-auto lang-transition" id="careers-description">
+                        يعمل المهندسون المدنيون في مجموعة متنوعة من القطاعات الحيوية التي تشكل عالمنا. إليك أبرز الجهات التي توظف المهندسين المدنيين.
+                    </p>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8" id="careers-grid">
+                    <!-- Career cards will be inserted here by JS -->
+                </div>
+            </section>
+        </main>
+
+        <footer class="text-center mt-16 py-8 border-t border-gray-200">
+            <div class="max-w-2xl mx-auto">
+                <p class="text-body text-lg mb-4 lang-transition" id="footer-text">
+                    تم إنشاء هذا الدليل التفاعلي بناءً على الفصل الثامن من مقرر مقدمة في الهندسة
+                </p>
+                <div class="w-16 h-1 bg-gradient-to-r from-teal-500 to-amber-500 mx-auto"></div>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        // Language data
+        const translations = {
+            ar: {
+                title: "مقدمة تفاعلية في الهندسة المدنية",
+                mainTitle: "مقدمة في الهندسة المدنية",
+                mainDescription: "الهندسة المدنية هي إحدى أقدم وأوسع المهن الهندسية، حيث تركز على تصميم وبناء وصيانة البنية التحتية التي تدعم مجتمعنا الحديث. استكشف التخصصات الرئيسية في هذا المجال الحيوي.",
+                majorsTitle: "تخصصات الهندسة المدنية الرئيسية",
+                selectMajorTitle: "اختر تخصصاً لاستكشافه",
+                selectMajorDescription: "انقر على أي من البطاقات أعلاه لمعرفة المزيد عن التخصص",
+                chartTitle: "استهلاك المياه العالمي",
+                chartDescription: "نظرة على تزايد استهلاك المياه عالمياً عبر الزمن. مرر الفأرة فوق الخطوط لرؤية البيانات الدقيقة.",
+                careersTitle: "الفرص الوظيفية للمهندس المدني",
+                careersDescription: "يعمل المهندسون المدنيون في مجموعة متنوعة من القطاعات الحيوية التي تشكل عالمنا. إليك أبرز الجهات التي توظف المهندسين المدنيين.",
+                footerText: "تم إنشاء هذا الدليل التفاعلي بناءً على الفصل الثامن من مقرر مقدمة في الهندسة",
+                chartAxisX: "السنة",
+                chartAxisY: "الاستهلاك (مليار متر مكعب)",
+                chartTitleFull: "استهلاك المياه العالمي (مليار متر مكعب سنوياً)",
+                regions: {
+                    asia: "آسيا",
+                    europe: "أوروبا",
+                    northAmerica: "أمريكا الشمالية"
+                }
+            },
+            en: {
+                title: "Interactive Introduction to Civil Engineering",
+                mainTitle: "Introduction to Civil Engineering",
+                mainDescription: "Civil engineering is one of the oldest and broadest engineering professions, focusing on the design, construction, and maintenance of infrastructure that supports our modern society. Explore the main specializations in this vital field.",
+                majorsTitle: "Main Civil Engineering Specializations",
+                selectMajorTitle: "Choose a Specialization to Explore",
+                selectMajorDescription: "Click on any of the cards above to learn more about the specialization",
+                chartTitle: "Global Water Consumption",
+                chartDescription: "A look at the increasing global water consumption over time. Hover over the lines to see precise data.",
+                careersTitle: "Career Opportunities for Civil Engineers",
+                careersDescription: "Civil engineers work in a variety of vital sectors that shape our world. Here are the main organizations that employ civil engineers.",
+                footerText: "This interactive guide was created based on Chapter 8 of the Introduction to Engineering course",
+                chartAxisX: "Year",
+                chartAxisY: "Consumption (Billion Cubic Meters)",
+                chartTitleFull: "Global Water Consumption (Billion Cubic Meters Annually)",
+                regions: {
+                    asia: "Asia",
+                    europe: "Europe",
+                    northAmerica: "North America"
+                }
+            }
+        };
+
+        // Current language
+        let currentLanguage = 'ar';
+        let chart = null;
+
+        // Language switching function
+        function switchLanguage(lang) {
+            if (currentLanguage === lang) return;
+            
+            currentLanguage = lang;
+            const htmlRoot = document.getElementById('html-root');
+            const body = document.body;
+            
+            // Add switching animation
+            const transitionElements = document.querySelectorAll('.lang-transition');
+            transitionElements.forEach(el => el.classList.add('switching'));
+            
+            setTimeout(() => {
+                // Update HTML attributes
+                if (lang === 'en') {
+                    htmlRoot.setAttribute('lang', 'en');
+                    htmlRoot.setAttribute('dir', 'ltr');
+                    body.classList.add('english');
+                } else {
+                    htmlRoot.setAttribute('lang', 'ar');
+                    htmlRoot.setAttribute('dir', 'rtl');
+                    body.classList.remove('english');
+                }
+                
+                // Update button states
+                document.getElementById('btn-ar').classList.toggle('active', lang === 'ar');
+                document.getElementById('btn-en').classList.toggle('active', lang === 'en');
+                
+                // Update page title
+                document.title = translations[lang].title;
+                
+                // Update text content
+                updateTextContent(lang);
+                
+                // Update majors cards
+                updateMajorsCards(lang);
+                
+                // Update careers cards
+                updateCareersCards(lang);
+                
+                // Update chart
+                updateChart(lang);
+                
+                // Remove switching animation
+                setTimeout(() => {
+                    transitionElements.forEach(el => el.classList.remove('switching'));
+                }, 50);
+                
+            }, 150);
+        }
+
+        function updateTextContent(lang) {
+            const t = translations[lang];
+            
+            document.getElementById('main-title').textContent = t.mainTitle;
+            document.getElementById('main-description').textContent = t.mainDescription;
+            document.getElementById('majors-title').textContent = t.majorsTitle;
+            document.getElementById('select-major-title').textContent = t.selectMajorTitle;
+            document.getElementById('select-major-description').textContent = t.selectMajorDescription;
+            document.getElementById('chart-title').textContent = t.chartTitle;
+            document.getElementById('chart-description').textContent = t.chartDescription;
+            document.getElementById('careers-title').textContent = t.careersTitle;
+            document.getElementById('careers-description').textContent = t.careersDescription;
+            document.getElementById('footer-text').textContent = t.footerText;
+        }
+
+        // Majors data with translations
+        const majorsData = {
+            structural: {
+                title: { ar: 'الهندسة الإنشائية', en: 'Structural Engineering' },
+                icon: '🌉',
+                color: 'teal',
+                content: {
+                    ar: `
+                        <div class="fade-in">
+                            <div class="flex items-center mb-6">
+                                <div class="icon-wrapper ml-4">🌉</div>
+                                <h3 class="text-3xl md:text-4xl heading-primary">الهندسة الإنشائية</h3>
+                            </div>
+                            <p class="text-lg md:text-xl text-body mb-6 leading-relaxed">
+                                تتعامل مع تحليل وتصميم الهياكل التي تدعم وتقاوم الأحمال. على سبيل المثال، يجب تصميم المباني لتحمل أحمال الرياح الثقيلة بالإضافة إلى تغير المناخ والكوارث الطبيعية.
+                            </p>
+                            <div class="bg-gradient-to-r from-teal-50 to-teal-100 p-6 rounded-2xl border-r-4 border-teal-500 mb-6">
+                               <h4 class="heading-secondary text-xl mb-4">المفاهيم الأساسية:</h4>
+                               <div class="grid md:grid-cols-3 gap-4">
+                                   <div class="bg-white p-4 rounded-xl shadow-sm">
+                                       <h5 class="font-semibold text-teal-700 mb-2">الميكانيكا</h5>
+                                       <p class="text-sm text-body">العلم الفيزيائي الذي يتعامل مع تأثيرات القوى على الأجسام</p>
+                                   </div>
+                                   <div class="bg-white p-4 rounded-xl shadow-sm">
+                                       <h5 class="font-semibold text-teal-700 mb-2">الإستاتيكا</h5>
+                                       <p class="text-sm text-body">تهتم بتوازن الأجسام تحت تأثير القوى</p>
+                                   </div>
+                                   <div class="bg-white p-4 rounded-xl shadow-sm">
+                                       <h5 class="font-semibold text-teal-700 mb-2">الديناميكا</h5>
+                                       <p class="text-sm text-body">تهتم بحركة الأجسام</p>
+                                   </div>
+                               </div>
+                            </div>
+                        </div>`,
+                    en: `
+                        <div class="fade-in">
+                            <div class="flex items-center mb-6">
+                                <div class="icon-wrapper mr-4">🌉</div>
+                                <h3 class="text-3xl md:text-4xl heading-primary">Structural Engineering</h3>
+                            </div>
+                            <p class="text-lg md:text-xl text-body mb-6 leading-relaxed">
+                                Deals with the analysis and design of structures that support and resist loads. For example, buildings must be designed to endure heavy wind loads as well as changing climate and natural disasters.
+                            </p>
+                            <div class="bg-gradient-to-r from-teal-50 to-teal-100 p-6 rounded-2xl border-l-4 border-teal-500 mb-6">
+                               <h4 class="heading-secondary text-xl mb-4">Key Concepts:</h4>
+                               <div class="grid md:grid-cols-3 gap-4">
+                                   <div class="bg-white p-4 rounded-xl shadow-sm">
+                                       <h5 class="font-semibold text-teal-700 mb-2">Mechanics</h5>
+                                       <p class="text-sm text-body">The physical science which deals with the effects of forces on objects</p>
+                                   </div>
+                                   <div class="bg-white p-4 rounded-xl shadow-sm">
+                                       <h5 class="font-semibold text-teal-700 mb-2">Statics</h5>
+                                       <p class="text-sm text-body">Concerns the equilibrium of bodies under action of forces</p>
+                                   </div>
+                                   <div class="bg-white p-4 rounded-xl shadow-sm">
+                                       <h5 class="font-semibold text-teal-700 mb-2">Dynamics</h5>
+                                       <p class="text-sm text-body">Concerns the motion of bodies</p>
+                                   </div>
+                               </div>
+                            </div>
+                        </div>`
+                }
+            },
+            geotechnical: {
+                title: { ar: 'هندسة التربة', en: 'Geotechnical Engineering' },
+                icon: '🌍',
+                color: 'emerald',
+                content: {
+                    ar: `
+                        <div class="fade-in">
+                            <div class="flex items-center mb-6">
+                                <div class="icon-wrapper ml-4">🌍</div>
+                                <h3 class="text-3xl md:text-4xl heading-primary">هندسة التربة</h3>
+                            </div>
+                            <p class="text-lg md:text-xl text-body mb-6 leading-relaxed">
+                                تتعامل مع سلوك مواد الأرض. تستخدم مبادئ ميكانيكا التربة وميكانيكا الصخور لاستقصاء الظروف والمواد تحت الأرض.
+                            </p>
+                            <div class="bg-gradient-to-r from-emerald-50 to-emerald-100 p-6 rounded-2xl border-r-4 border-emerald-500 mb-6">
+                               <h4 class="heading-secondary text-xl mb-4">التركيز الأساسي:</h4>
+                               <div class="bg-white p-6 rounded-xl shadow-sm">
+                                   <p class="text-body leading-relaxed">
+                                       لتصميم وبناء أساس مناسب، يجب على مهندس التربة أن يكون لديه معرفة عملية بكل من ميكانيكا التربة وهندسة الأساسات. الهدف هو التنبؤ بكيفية استجابة التربة للقوى في موقع البناء.
+                                   </p>
+                               </div>
+                            </div>
+                        </div>`,
+                    en: `
+                        <div class="fade-in">
+                            <div class="flex items-center mb-6">
+                                <div class="icon-wrapper mr-4">🌍</div>
+                                <h3 class="text-3xl md:text-4xl heading-primary">Geotechnical Engineering</h3>
+                            </div>
+                            <p class="text-lg md:text-xl text-body mb-6 leading-relaxed">
+                                Deals with the behavior of earth materials. It uses principles of soil mechanics and rock mechanics to investigate underground conditions and materials.
+                            </p>
+                            <div class="bg-gradient-to-r from-emerald-50 to-emerald-100 p-6 rounded-2xl border-l-4 border-emerald-500 mb-6">
+                               <h4 class="heading-secondary text-xl mb-4">Core Focus:</h4>
+                               <div class="bg-white p-6 rounded-xl shadow-sm">
+                                   <p class="text-body leading-relaxed">
+                                       To design and construct a proper foundation, a geotechnical engineer must have a working knowledge of both soil mechanics and foundation engineering. The aim is to predict how the soil will respond to forces at the construction site.
+                                   </p>
+                               </div>
+                            </div>
+                        </div>`
+                }
+            },
+            water: {
+                title: { ar: 'هندسة الموارد المائية', en: 'Water Resources Engineering' },
+                icon: '💧',
+                color: 'blue',
+                content: {
+                    ar: `
+                        <div class="fade-in">
+                            <div class="flex items-center mb-6">
+                                <div class="icon-wrapper ml-4">💧</div>
+                                <h3 class="text-3xl md:text-4xl heading-primary">هندسة الموارد المائية</h3>
+                            </div>
+                            <p class="text-lg md:text-xl text-body mb-6 leading-relaxed">
+                                تتعامل مع تصميم البنية التحتية لإدارة واستخدام إمدادات المياه في الدولة. تشمل أنظمة التحكم وتوزيع المياه، وضمان الاستخدام المستدام وتقليل المخاطر مثل الفيضانات والجفاف.
+                            </p>
+                            <div class="bg-gradient-to-r from-blue-50 to-blue-100 p-6 rounded-2xl border-r-4 border-blue-500 mb-6">
+                               <h4 class="heading-secondary text-xl mb-4">الأنشطة الرئيسية:</h4>
+                               <div class="grid md:grid-cols-2 gap-4">
+                                   <div class="bg-white p-4 rounded-xl shadow-sm">
+                                       <h5 class="font-semibold text-blue-700 mb-2">تصميم أنظمة إمداد المياه</h5>
+                                   </div>
+                                   <div class="bg-white p-4 rounded-xl shadow-sm">
+                                       <h5 class="font-semibold text-blue-700 mb-2">مكافحة الفيضانات وإدارتها</h5>
+                                   </div>
+                                   <div class="bg-white p-4 rounded-xl shadow-sm">
+                                       <h5 class="font-semibold text-blue-700 mb-2">أنظمة مياه الصرف الصحي</h5>
+                                   </div>
+                                   <div class="bg-white p-4 rounded-xl shadow-sm">
+                                       <h5 class="font-semibold text-blue-700 mb-2">حماية البيئة وحفظ المياه</h5>
+                                   </div>
+                               </div>
+                            </div>
+                        </div>`,
+                    en: `
+                        <div class="fade-in">
+                            <div class="flex items-center mb-6">
+                                <div class="icon-wrapper mr-4">💧</div>
+                                <h3 class="text-3xl md:text-4xl heading-primary">Water Resources Engineering</h3>
+                            </div>
+                            <p class="text-lg md:text-xl text-body mb-6 leading-relaxed">
+                                Deals with designing the infrastructure to manage and utilize the nation's water supply. It involves systems to control and distribute water, ensuring sustainable use and minimizing risks like floods and droughts.
+                            </p>
+                            <div class="bg-gradient-to-r from-blue-50 to-blue-100 p-6 rounded-2xl border-l-4 border-blue-500 mb-6">
+                               <h4 class="heading-secondary text-xl mb-4">Key Activities:</h4>
+                               <div class="grid md:grid-cols-2 gap-4">
+                                   <div class="bg-white p-4 rounded-xl shadow-sm">
+                                       <h5 class="font-semibold text-blue-700 mb-2">Designing Water Supply Systems</h5>
+                                   </div>
+                                   <div class="bg-white p-4 rounded-xl shadow-sm">
+                                       <h5 class="font-semibold text-blue-700 mb-2">Flood Control and Management</h5>
+                                   </div>
+                                   <div class="bg-white p-4 rounded-xl shadow-sm">
+                                       <h5 class="font-semibold text-blue-700 mb-2">Wastewater and Sewage Systems</h5>
+                                   </div>
+                                   <div class="bg-white p-4 rounded-xl shadow-sm">
+                                       <h5 class="font-semibold text-blue-700 mb-2">Environmental Protection & Water Conservation</h5>
+                                   </div>
+                               </div>
+                            </div>
+                        </div>`
+                }
+            },
+            transportation: {
+                title: { ar: 'هندسة النقل', en: 'Transportation Engineering' },
+                icon: '✈️',
+                color: 'purple',
+                content: {
+                    ar: `
+                        <div class="fade-in">
+                            <div class="flex items-center mb-6">
+                                <div class="icon-wrapper ml-4">✈️</div>
+                                <h3 class="text-3xl md:text-4xl heading-primary">هندسة النقل</h3>
+                            </div>
+                            <p class="text-lg md:text-xl text-body mb-6 leading-relaxed">
+                                تتعامل مع الحركة الآمنة والفعالة للأشخاص والبضائع. يشمل ذلك تصميم العديد من أنواع مرافق النقل، بما في ذلك الطرق السريعة والشوارع وأنظمة النقل الجماعي والسكك الحديدية والمطارات وموانئ الشحن.
+                            </p>
+                            <div class="bg-gradient-to-r from-purple-50 to-purple-100 p-6 rounded-2xl border-r-4 border-purple-500 mb-6">
+                               <h4 class="heading-secondary text-xl mb-4">الأهداف:</h4>
+                               <div class="bg-white p-6 rounded-xl shadow-sm">
+                                   <p class="text-body leading-relaxed">
+                                       توفير حركة آمنة وموثوقة وفعالة واقتصادية ومستدامة للأشخاص والبضائع والخدمات براً وجواً أو بحراً.
+                                   </p>
+                               </div>
+                            </div>
+                        </div>`,
+                    en: `
+                        <div class="fade-in">
+                            <div class="flex items-center mb-6">
+                                <div class="icon-wrapper mr-4">✈️</div>
+                                <h3 class="text-3xl md:text-4xl heading-primary">Transportation Engineering</h3>
+                            </div>
+                            <p class="text-lg md:text-xl text-body mb-6 leading-relaxed">
+                                Deals with the safe and efficient movement of people and goods. This involves the design of many types of transportation facilities, including highways, streets, mass transit systems, railroads, airports, and shipping ports.
+                            </p>
+                            <div class="bg-gradient-to-r from-purple-50 to-purple-100 p-6 rounded-2xl border-l-4 border-purple-500 mb-6">
+                               <h4 class="heading-secondary text-xl mb-4">Objectives:</h4>
+                               <div class="bg-white p-6 rounded-xl shadow-sm">
+                                   <p class="text-body leading-relaxed">
+                                       To provide safe, reliable, efficient, economical, and sustainable movement of people, goods, and services by land, air, or water.
+                                   </p>
+                               </div>
+                            </div>
+                        </div>`
+                }
+            },
+            materials: {
+                title: { ar: 'هندسة المواد', en: 'Materials Engineering' },
+                icon: '🧱',
+                color: 'red',
+                content: {
+                    ar: `
+                        <div class="fade-in">
+                            <div class="flex items-center mb-6">
+                                <div class="icon-wrapper ml-4">🧱</div>
+                                <h3 class="text-3xl md:text-4xl heading-primary">هندسة المواد</h3>
+                            </div>
+                            <p class="text-lg md:text-xl text-body mb-6 leading-relaxed">
+                                تتعامل مع وصف وتحليل واختبار مواد البناء المختلفة، بما في ذلك الخرسانة والركام والأسمنت والأسفلت.
+                            </p>
+                            <div class="bg-gradient-to-r from-red-50 to-red-100 p-6 rounded-2xl border-r-4 border-red-500 mb-6">
+                               <h4 class="heading-secondary text-xl mb-4">أمثلة على المواد:</h4>
+                               <div class="grid grid-cols-2 md:grid-cols-3 gap-3">
+                                   <div class="bg-white p-3 rounded-lg shadow-sm text-center">
+                                       <span class="text-red-600 font-semibold">الركام</span>
+                                   </div>
+                                   <div class="bg-white p-3 rounded-lg shadow-sm text-center">
+                                       <span class="text-red-600 font-semibold">الأسفلت</span>
+                                   </div>
+                                   <div class="bg-white p-3 rounded-lg shadow-sm text-center">
+                                       <span class="text-red-600 font-semibold">مواد الأسمنت</span>
+                                   </div>
+                                   <div class="bg-white p-3 rounded-lg shadow-sm text-center">
+                                       <span class="text-red-600 font-semibold">الحديد والصلب</span>
+                                   </div>
+                                   <div class="bg-white p-3 rounded-lg shadow-sm text-center">
+                                       <span class="text-red-600 font-semibold">الخشب</span>
+                                   </div>
+                                   <div class="bg-white p-3 rounded-lg shadow-sm text-center">
+                                       <span class="text-red-600 font-semibold">الطوب</span>
+                                   </div>
+                               </div>
+                            </div>
+                        </div>`,
+                    en: `
+                        <div class="fade-in">
+                            <div class="flex items-center mb-6">
+                                <div class="icon-wrapper mr-4">🧱</div>
+                                <h3 class="text-3xl md:text-4xl heading-primary">Materials Engineering</h3>
+                            </div>
+                            <p class="text-lg md:text-xl text-body mb-6 leading-relaxed">
+                                Deals with the description, analysis, and testing of various construction materials, including concrete, aggregates, cement, and asphalt.
+                            </p>
+                            <div class="bg-gradient-to-r from-red-50 to-red-100 p-6 rounded-2xl border-l-4 border-red-500 mb-6">
+                               <h4 class="heading-secondary text-xl mb-4">Examples of Materials:</h4>
+                               <div class="grid grid-cols-2 md:grid-cols-3 gap-3">
+                                   <div class="bg-white p-3 rounded-lg shadow-sm text-center">
+                                       <span class="text-red-600 font-semibold">Aggregate</span>
+                                   </div>
+                                   <div class="bg-white p-3 rounded-lg shadow-sm text-center">
+                                       <span class="text-red-600 font-semibold">Asphalt</span>
+                                   </div>
+                                   <div class="bg-white p-3 rounded-lg shadow-sm text-center">
+                                       <span class="text-red-600 font-semibold">Cementing Materials</span>
+                                   </div>
+                                   <div class="bg-white p-3 rounded-lg shadow-sm text-center">
+                                       <span class="text-red-600 font-semibold">Iron and Steel</span>
+                                   </div>
+                                   <div class="bg-white p-3 rounded-lg shadow-sm text-center">
+                                       <span class="text-red-600 font-semibold">Wood</span>
+                                   </div>
+                                   <div class="bg-white p-3 rounded-lg shadow-sm text-center">
+                                       <span class="text-red-600 font-semibold">Bricks</span>
+                                   </div>
+                               </div>
+                            </div>
+                        </div>`
+                }
+            },
+            environmental: {
+                title: { ar: 'الهندسة البيئية', en: 'Environmental Engineering' },
+                icon: '♻️',
+                color: 'green',
+                content: {
+                    ar: `
+                        <div class="fade-in">
+                            <div class="flex items-center mb-6">
+                                <div class="icon-wrapper ml-4">♻️</div>
+                                <h3 class="text-3xl md:text-4xl heading-primary">الهندسة البيئية</h3>
+                            </div>
+                            <p class="text-lg md:text-xl text-body mb-6 leading-relaxed">
+                                تتعامل مع أنظمة إمداد المياه وأنظمة التجميع وأنظمة الصرف الصحي. إنها تطبيق المبادئ الهندسية لتحسين والحفاظ على البيئة لحماية صحة الإنسان والنظم البيئية الطبيعية.
+                            </p>
+                            <div class="bg-gradient-to-r from-green-50 to-green-100 p-6 rounded-2xl border-r-4 border-green-500 mb-6">
+                               <h4 class="heading-secondary text-xl mb-4">تشمل:</h4>
+                               <div class="space-y-3">
+                                   <div class="bg-white p-4 rounded-xl shadow-sm flex items-center">
+                                       <div class="w-3 h-3 bg-green-500 rounded-full ml-3"></div>
+                                       <span class="text-body">مكافحة تلوث الهواء والماء والضوضاء</span>
+                                   </div>
+                                   <div class="bg-white p-4 rounded-xl shadow-sm flex items-center">
+                                       <div class="w-3 h-3 bg-green-500 rounded-full ml-3"></div>
+                                       <span class="text-body">معالجة وتوزيع مياه الشرب</span>
+                                   </div>
+                                   <div class="bg-white p-4 rounded-xl shadow-sm flex items-center">
+                                       <div class="w-3 h-3 bg-green-500 rounded-full ml-3"></div>
+                                       <span class="text-body">إدارة النفايات الصلبة البلدية</span>
+                                   </div>
+                               </div>
+                            </div>
+                        </div>`,
+                    en: `
+                        <div class="fade-in">
+                            <div class="flex items-center mb-6">
+                                <div class="icon-wrapper mr-4">♻️</div>
+                                <h3 class="text-3xl md:text-4xl heading-primary">Environmental Engineering</h3>
+                            </div>
+                            <p class="text-lg md:text-xl text-body mb-6 leading-relaxed">
+                                Deals with water supply systems, collection systems, and sewage systems. It's the application of engineering principles to improve and maintain the environment to protect human health and nature's ecosystems.
+                            </p>
+                            <div class="bg-gradient-to-r from-green-50 to-green-100 p-6 rounded-2xl border-l-4 border-green-500 mb-6">
+                               <h4 class="heading-secondary text-xl mb-4">Involves:</h4>
+                               <div class="space-y-3">
+                                   <div class="bg-white p-4 rounded-xl shadow-sm flex items-center">
+                                       <div class="w-3 h-3 bg-green-500 rounded-full mr-3"></div>
+                                       <span class="text-body">Control of air, water, and noise pollution</span>
+                                   </div>
+                                   <div class="bg-white p-4 rounded-xl shadow-sm flex items-center">
+                                       <div class="w-3 h-3 bg-green-500 rounded-full mr-3"></div>
+                                       <span class="text-body">Treatment and distribution of drinking water</span>
+                                   </div>
+                                   <div class="bg-white p-4 rounded-xl shadow-sm flex items-center">
+                                       <div class="w-3 h-3 bg-green-500 rounded-full mr-3"></div>
+                                       <span class="text-body">Municipal solid-waste management</span>
+                                   </div>
+                               </div>
+                            </div>
+                        </div>`
+                }
+            },
+            construction: {
+                title: { ar: 'هندسة التشييد', en: 'Construction Engineering' },
+                icon: '🚧',
+                color: 'yellow',
+                content: {
+                    ar: `
+                        <div class="fade-in">
+                            <div class="flex items-center mb-6">
+                                <div class="icon-wrapper ml-4">🚧</div>
+                                <h3 class="text-3xl md:text-4xl heading-primary">هندسة التشييد</h3>
+                            </div>
+                            <p class="text-lg md:text-xl text-body mb-6 leading-relaxed">
+                                تتعامل مع عمليات البناء والطرق والتقدير باستخدام أدوات إدارة البناء لإدارة مشاريع البناء.
+                            </p>
+                            <div class="bg-gradient-to-r from-yellow-50 to-yellow-100 p-6 rounded-2xl border-r-4 border-yellow-500 mb-6">
+                               <h4 class="heading-secondary text-xl mb-4">المجالات الرئيسية:</h4>
+                               <div class="grid md:grid-cols-2 gap-4">
+                                   <div class="bg-white p-4 rounded-xl shadow-sm">
+                                       <h5 class="font-semibold text-yellow-700 mb-2">تخطيط وتصميم المشاريع</h5>
+                                   </div>
+                                   <div class="bg-white p-4 rounded-xl shadow-sm">
+                                       <h5 class="font-semibold text-yellow-700 mb-2">إدارة البناء</h5>
+                                   </div>
+                                   <div class="bg-white p-4 rounded-xl shadow-sm">
+                                       <h5 class="font-semibold text-yellow-700 mb-2">السلامة وإدارة المخاطر</h5>
+                                   </div>
+                                   <div class="bg-white p-4 rounded-xl shadow-sm">
+                                       <h5 class="font-semibold text-yellow-700 mb-2">الامتثال القانوني والتنظيمي</h5>
+                                   </div>
+                               </div>
+                            </div>
+                        </div>`,
+                    en: `
+                        <div class="fade-in">
+                            <div class="flex items-center mb-6">
+                                <div class="icon-wrapper mr-4">🚧</div>
+                                <h3 class="text-3xl md:text-4xl heading-primary">Construction Engineering</h3>
+                            </div>
+                            <p class="text-lg md:text-xl text-body mb-6 leading-relaxed">
+                                Deals with construction operations, methods and estimation using construction management tools to manage construction projects.
+                            </p>
+                            <div class="bg-gradient-to-r from-yellow-50 to-yellow-100 p-6 rounded-2xl border-l-4 border-yellow-500 mb-6">
+                               <h4 class="heading-secondary text-xl mb-4">Key Areas:</h4>
+                               <div class="grid md:grid-cols-2 gap-4">
+                                   <div class="bg-white p-4 rounded-xl shadow-sm">
+                                       <h5 class="font-semibold text-yellow-700 mb-2">Project Planning and Design</h5>
+                                   </div>
+                                   <div class="bg-white p-4 rounded-xl shadow-sm">
+                                       <h5 class="font-semibold text-yellow-700 mb-2">Construction Management</h5>
+                                   </div>
+                                   <div class="bg-white p-4 rounded-xl shadow-sm">
+                                       <h5 class="font-semibold text-yellow-700 mb-2">Safety and Risk Management</h5>
+                                   </div>
+                                   <div class="bg-white p-4 rounded-xl shadow-sm">
+                                       <h5 class="font-semibold text-yellow-700 mb-2">Legal and Regulatory Compliance</h5>
+                                   </div>
+                               </div>
+                            </div>
+                        </div>`
+                }
+            },
+            surveying: {
+                title: { ar: 'هندسة المساحة', en: 'Surveying Engineering' },
+                icon: '📐',
+                color: 'indigo',
+                content: {
+                    ar: `
+                        <div class="fade-in">
+                            <div class="flex items-center mb-6">
+                                <div class="icon-wrapper ml-4">📐</div>
+                                <h3 class="text-3xl md:text-4xl heading-primary">هندسة المساحة</h3>
+                            </div>
+                            <p class="text-lg md:text-xl text-body mb-6 leading-relaxed">
+                                تتعامل مع المساحة والتسوية لأنواع مختلفة من مشاريع الهندسة المدنية. تركز على قياس ورسم خرائط سطح الأرض.
+                            </p>
+                            <div class="bg-gradient-to-r from-indigo-50 to-indigo-100 p-6 rounded-2xl border-r-4 border-indigo-500 mb-6">
+                               <h4 class="heading-secondary text-xl mb-4">المهام الأساسية:</h4>
+                               <div class="grid md:grid-cols-2 gap-4">
+                                   <div class="bg-white p-4 rounded-xl shadow-sm">
+                                       <h5 class="font-semibold text-indigo-700 mb-2">المساحة الأرضية (المستوية)</h5>
+                                   </div>
+                                   <div class="bg-white p-4 rounded-xl shadow-sm">
+                                       <h5 class="font-semibold text-indigo-700 mb-2">المساحة الجيوديسية</h5>
+                                   </div>
+                                   <div class="bg-white p-4 rounded-xl shadow-sm">
+                                       <h5 class="font-semibold text-indigo-700 mb-2">المساحة الطبوغرافية</h5>
+                                   </div>
+                                   <div class="bg-white p-4 rounded-xl shadow-sm">
+                                       <h5 class="font-semibold text-indigo-700 mb-2">مساحة البناء</h5>
+                                   </div>
+                               </div>
+                            </div>
+                        </div>`,
+                    en: `
+                        <div class="fade-in">
+                            <div class="flex items-center mb-6">
+                                <div class="icon-wrapper mr-4">📐</div>
+                                <h3 class="text-3xl md:text-4xl heading-primary">Surveying Engineering</h3>
+                            </div>
+                            <p class="text-lg md:text-xl text-body mb-6 leading-relaxed">
+                                Deals with surveying and levelling for various types of civil engineering projects. It focuses on measuring and mapping the Earth's surface.
+                            </p>
+                            <div class="bg-gradient-to-r from-indigo-50 to-indigo-100 p-6 rounded-2xl border-l-4 border-indigo-500 mb-6">
+                               <h4 class="heading-secondary text-xl mb-4">Core Tasks:</h4>
+                               <div class="grid md:grid-cols-2 gap-4">
+                                   <div class="bg-white p-4 rounded-xl shadow-sm">
+                                       <h5 class="font-semibold text-indigo-700 mb-2">Land (Plane) Surveying</h5>
+                                   </div>
+                                   <div class="bg-white p-4 rounded-xl shadow-sm">
+                                       <h5 class="font-semibold text-indigo-700 mb-2">Geodetic Surveying</h5>
+                                   </div>
+                                   <div class="bg-white p-4 rounded-xl shadow-sm">
+                                       <h5 class="font-semibold text-indigo-700 mb-2">Topographic Surveying</h5>
+                                   </div>
+                                   <div class="bg-white p-4 rounded-xl shadow-sm">
+                                       <h5 class="font-semibold text-indigo-700 mb-2">Construction Surveying</h5>
+                                   </div>
+                               </div>
+                            </div>
+                        </div>`
+                }
+            }
+        };
+
+        // Career data with translations
+        const careersData = {
+            ar: [
+                {
+                    icon: '🏛️',
+                    title: 'القطاع الحكومي والعام',
+                    description: 'البلديات وأمانات المدن والوزارات المختصة'
+                },
+                {
+                    icon: '🏗️',
+                    title: 'شركات المقاولات والهندسة',
+                    description: 'شركات الإنشاءات العامة والمكاتب الاستشارية'
+                },
+                {
+                    icon: '🛣️',
+                    title: 'البنية التحتية والنقل',
+                    description: 'هيئات الطرق والسكك الحديدية والموانئ'
+                },
+                {
+                    icon: '💻',
+                    title: 'شركات التكنولوجيا والابتكار',
+                    description: 'شركات نمذجة معلومات البناء (BIM) والتقنيات الذكية'
+                },
+                {
+                    icon: '🌐',
+                    title: 'المنظمات الدولية وغير الحكومية',
+                    description: 'وكالات الأمم المتحدة والمنظمات الإنسانية'
+                },
+                {
+                    icon: '🎓',
+                    title: 'الأوساط الأكاديمية والبحثية',
+                    description: 'الجامعات والمعاهد التقنية ومراكز البحوث'
+                }
+            ],
+            en: [
+                {
+                    icon: '🏛️',
+                    title: 'Government and Public Sector',
+                    description: 'Municipalities, city councils, and specialized ministries'
+                },
+                {
+                    icon: '🏗️',
+                    title: 'Construction and Engineering Companies',
+                    description: 'General construction companies and consulting firms'
+                },
+                {
+                    icon: '🛣️',
+                    title: 'Infrastructure and Transportation',
+                    description: 'Road authorities, railways, and port authorities'
+                },
+                {
+                    icon: '💻',
+                    title: 'Technology and Innovation Companies',
+                    description: 'Building Information Modeling (BIM) and smart technology companies'
+                },
+                {
+                    icon: '🌐',
+                    title: 'International and Non-Governmental Organizations',
+                    description: 'UN agencies and humanitarian organizations'
+                },
+                {
+                    icon: '🎓',
+                    title: 'Academic and Research Institutions',
+                    description: 'Universities, technical institutes, and research centers'
+                }
+            ]
+        };
+
+        function updateMajorsCards(lang) {
+            const majorsContainer = document.getElementById('majors-container');
+            majorsContainer.innerHTML = '';
+
+            Object.keys(majorsData).forEach(key => {
+                const major = majorsData[key];
+                const card = document.createElement('div');
+                card.className = 'major-card p-4 md:p-6 rounded-2xl text-center';
+                card.innerHTML = `
+                    <div class="card-content">
+                        <div class="text-3xl md:text-4xl mb-3">${major.icon}</div>
+                        <h3 class="text-sm md:text-base font-semibold leading-tight">${major.title[lang]}</h3>
+                    </div>
+                `;
+                card.addEventListener('click', () => showMajorContent(key));
+                majorsContainer.appendChild(card);
+            });
+        }
+
+        function updateCareersCards(lang) {
+            const careersGrid = document.getElementById('careers-grid');
+            careersGrid.innerHTML = '';
+
+            careersData[lang].forEach(career => {
+                const card = document.createElement('div');
+                card.className = 'career-card';
+                
+                const flexDirection = lang === 'en' ? 'flex-row-reverse' : 'flex-row';
+                const marginClass = lang === 'en' ? 'ml-4' : 'mr-4';
+                
+                card.innerHTML = `
+                    <div class="card-content flex items-start space-x-4 space-x-reverse ${flexDirection}">
+                        <div class="icon-wrapper ${marginClass}">
+                            ${career.icon}
+                        </div>
+                        <div class="flex-1">
+                            <h3 class="heading-secondary text-xl mb-2">${career.title}</h3>
+                            <p class="text-body">${career.description}</p>
+                        </div>
+                    </div>
+                `;
+                careersGrid.appendChild(card);
+            });
+        }
+
+        function updateChart(lang) {
+            if (chart) {
+                chart.destroy();
+            }
+
+            const ctx = document.getElementById('waterConsumptionChart').getContext('2d');
+            const t = translations[lang];
+            
+            const chartData = {
+                labels: ['2000', '2005', '2010', '2015', '2020', '2025'],
+                datasets: [
+                    {
+                        label: t.regions.asia,
+                        data: [2200, 2400, 2600, 2800, 3000, 3200],
+                        borderColor: 'rgb(15, 118, 110)',
+                        backgroundColor: 'rgba(15, 118, 110, 0.1)',
+                        tension: 0.4,
+                        borderWidth: 3,
+                        pointBackgroundColor: 'rgb(15, 118, 110)',
+                        pointBorderColor: '#fff',
+                        pointBorderWidth: 2,
+                        pointRadius: 6
+                    },
+                    {
+                        label: t.regions.europe,
+                        data: [400, 420, 440, 460, 480, 500],
+                        borderColor: 'rgb(245, 158, 11)',
+                        backgroundColor: 'rgba(245, 158, 11, 0.1)',
+                        tension: 0.4,
+                        borderWidth: 3,
+                        pointBackgroundColor: 'rgb(245, 158, 11)',
+                        pointBorderColor: '#fff',
+                        pointBorderWidth: 2,
+                        pointRadius: 6
+                    },
+                    {
+                        label: t.regions.northAmerica,
+                        data: [500, 520, 540, 560, 580, 600],
+                        borderColor: 'rgb(239, 68, 68)',
+                        backgroundColor: 'rgba(239, 68, 68, 0.1)',
+                        tension: 0.4,
+                        borderWidth: 3,
+                        pointBackgroundColor: 'rgb(239, 68, 68)',
+                        pointBorderColor: '#fff',
+                        pointBorderWidth: 2,
+                        pointRadius: 6
+                    }
+                ]
+            };
+
+            chart = new Chart(ctx, {
+                type: 'line',
+                data: chartData,
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: t.chartTitleFull,
+                            font: {
+                                size: 18,
+                                weight: 'bold',
+                                family: lang === 'ar' ? 'Tajawal' : 'Inter'
+                            },
+                            color: '#1F2937',
+                            padding: 20
+                        },
+                        legend: {
+                            position: 'top',
+                            labels: {
+                                font: {
+                                    size: 14,
+                                    family: lang === 'ar' ? 'Tajawal' : 'Inter'
+                                },
+                                color: '#6B7280',
+                                padding: 20,
+                                usePointStyle: true,
+                                pointStyle: 'circle'
+                            }
+                        },
+                        tooltip: {
+                            backgroundColor: 'rgba(255, 255, 255, 0.95)',
+                            titleColor: '#1F2937',
+                            bodyColor: '#6B7280',
+                            borderColor: '#E5E7EB',
+                            borderWidth: 1,
+                            cornerRadius: 12,
+                            padding: 12,
+                            titleFont: {
+                                family: lang === 'ar' ? 'Tajawal' : 'Inter',
+                                size: 14,
+                                weight: 'bold'
+                            },
+                            bodyFont: {
+                                family: lang === 'ar' ? 'Tajawal' : 'Inter',
+                                size: 13
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            title: {
+                                display: true,
+                                text: t.chartAxisX,
+                                font: {
+                                    size: 14,
+                                    weight: 'bold',
+                                    family: lang === 'ar' ? 'Tajawal' : 'Inter'
+                                },
+                                color: '#6B7280'
+                            },
+                            grid: {
+                                color: 'rgba(229, 231, 235, 0.5)',
+                                lineWidth: 1
+                            },
+                            ticks: {
+                                font: {
+                                    family: lang === 'ar' ? 'Tajawal' : 'Inter',
+                                    size: 12
+                                },
+                                color: '#6B7280'
+                            }
+                        },
+                        y: {
+                            title: {
+                                display: true,
+                                text: t.chartAxisY,
+                                font: {
+                                    size: 14,
+                                    weight: 'bold',
+                                    family: lang === 'ar' ? 'Tajawal' : 'Inter'
+                                },
+                                color: '#6B7280'
+                            },
+                            grid: {
+                                color: 'rgba(229, 231, 235, 0.5)',
+                                lineWidth: 1
+                            },
+                            ticks: {
+                                font: {
+                                    family: lang === 'ar' ? 'Tajawal' : 'Inter',
+                                    size: 12
+                                },
+                                color: '#6B7280'
+                            }
+                        }
+                    },
+                    interaction: {
+                        intersect: false,
+                        mode: 'index'
+                    },
+                    elements: {
+                        point: {
+                            hoverRadius: 8
+                        }
+                    }
+                }
+            });
+        }
+
+        function showMajorContent(majorKey) {
+            // Remove active class from all cards
+            document.querySelectorAll('.major-card').forEach(card => {
+                card.classList.remove('active-major');
+            });
+
+            // Add active class to clicked card
+            event.currentTarget.classList.add('active-major');
+
+            // Show content
+            const major = majorsData[majorKey];
+            const contentDisplay = document.getElementById('content-display');
+            contentDisplay.innerHTML = major.content[currentLanguage];
+
+            // Smooth scroll to content
+            contentDisplay.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        // Initialize the page
+        document.addEventListener('DOMContentLoaded', function () {
+            // Initialize majors cards
+            updateMajorsCards(currentLanguage);
+            
+            // Initialize careers cards
+            updateCareersCards(currentLanguage);
+            
+            // Initialize chart
+            updateChart(currentLanguage);
+
+            // Add scroll animations
+            const observerOptions = {
+                threshold: 0.1,
+                rootMargin: '0px 0px -50px 0px'
+            };
+
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('fade-in');
+                    }
+                });
+            }, observerOptions);
+
+            document.querySelectorAll('section').forEach(section => {
+                observer.observe(section);
+            });
+        });
+    </script>
+</body>
+</html>
+
